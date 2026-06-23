@@ -2,7 +2,7 @@
 //  LIFEOS AI — HUMAN LIFE OPERATING SYSTEM FRONTEND ENGINE
 // ============================================================================
 
-// --- Configuration & Global State ---
+// --- Configuration & Global State ---h
 let lifeOSState = {
   user: {
     name: 'John Doe',
@@ -61,7 +61,7 @@ let lifeOSState = {
   }
 };
 
-const BACKEND_URL = 'http://localhost:4200';
+const BACKEND_URL = 'https://lifeos-app.onrender.com';
 let isBackendConnected = false;
 let financeChartInstance = null;
 let currentPINAttempt = "";
