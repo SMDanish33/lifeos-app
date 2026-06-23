@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Tags -->
+  <title>LIFEOS AI — Human Life Operating System</title>
+  <meta name="description" content="One-click, offline-first, voice-powered AI system to automate your entire life including finance, tasks, reminders, health, family, business, and secure vault.">
+  <meta name="author" content="Antigravity AI">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- ChartJS (For finance tracking and reporting) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- CryptoJS (For secure client-side vault encryption) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- --- Onboarding / Welcome Setup Overlay --- -->
+  <div class="overlay-backdrop" id="onboardingModal" style="display: none;">
+    <div class="modal-card onboarding-welcome">
+      <h2>🌍 LIFEOS AI Onboarding</h2>
+      <p style="color: hsl(var(--text-secondary)); font-size: 13.5px; margin-top: 8px;">Let's customize your Human Life Operating System. Tell us who you are.</p>
+      
+      <div class="form-group-custom" style="margin-top: 20px; text-align: left;">
+        <label>Your Name</label>
+        <input type="text" id="obUserName" class="form-control-custom" placeholder="John Doe" value="John Doe">
+      </div>
+
+      <div class="form-group-custom" style="text-align: left;">
+        <label>Select Your Primary Profile Role</label>
+        <div class="onboarding-role-grid" id="obRoleGrid">
+          <div class="onboarding-role-card selected" data-role="student"><i class="fa-solid fa-graduation-cap"></i>Student</div>
+          <div class="onboarding-role-card" data-role="employee"><i class="fa-solid fa-briefcase"></i>Employee</div>
+          <div class="onboarding-role-card" data-role="freelancer"><i class="fa-solid fa-laptop-code"></i>Freelancer</div>
+          <div class="onboarding-role-card" data-role="business"><i class="fa-solid fa-chart-line"></i>Business Owner</div>
+          <div class="onboarding-role-card" data-role="housewife"><i class="fa-solid fa-house-chimney-user"></i>Housewife</div>
+          <div class="onboarding-role-card" data-role="pregnant"><i class="fa-solid fa-baby-carriage"></i>Pregnant Woman</div>
+          <div class="onboarding-role-card" data-role="senior"><i class="fa-solid fa-wheelchair"></i>Senior Citizen</div>
+          <div class="onboarding-role-card" data-role="driver"><i class="fa-solid fa-car-side"></i>Driver</div>
+          <div class="onboarding-role-card" data-role="teacher"><i class="fa-solid fa-chalkboard-user"></i>Teacher</div>
+          <div class="onboarding-role-card" data-role="doctor"><i class="fa-solid fa-user-doctor"></i>Doctor</div>
+          <div class="onboarding-role-card" data-role="lawyer"><i class="fa-solid fa-scale-balanced"></i>Lawyer</div>
+          <div class="onboarding-role-card" data-role="farmer"><i class="fa-solid fa-tractor"></i>Farmer</div>
+        </div>
+      </div>
+
+      <div class="form-group-custom" style="text-align: left;">
+        <label>Select Target Country (Configures taxes & regulatory rules)</label>
+        <select id="obCountry" class="form-control-custom">
+          <option value="PK" selected>🇵🇰 Pakistan (PKR)</option>
+          <option value="UAE">🇦🇪 UAE (AED)</option>
+          <option value="IN">🇮🇳 India (INR)</option>
+          <option value="UK">🇬🇧 UK (GBP)</option>
+          <option value="US">🇺🇸 USA (USD)</option>
+        </select>
+      </div>
+
+      <div class="form-group-custom" style="text-align: left;">
+        <label>Current Monthly Income/Allowance</label>
+        <input type="number" id="obSalary" class="form-control-custom" placeholder="50000" value="50000">
+      </div>
+
+      <button id="obSubmitBtn" class="submit-btn-custom">Complete Setup & Launch LifeOS</button>
+    </div>
+  </div>
+
+  <!-- --- Pin Lock Vault Overlay --- -->
+  <div class="overlay-backdrop" id="vaultPinModal" style="display: none;">
+    <div class="modal-card" style="max-width: 320px; text-align: center;">
+      <h3 style="font-family: var(--font-heading); margin-bottom: 8px;"><i class="fa-solid fa-key" style="color: hsl(var(--warning));"></i> Unlock Vault</h3>
+      <p id="vaultPinStatus" style="font-size: 12px; color: hsl(var(--text-muted));">Enter your 4-digit PIN to access local secure files</p>
+      
+      <div class="vault-pin-entry">
+        <div class="pin-circles">
+          <div class="pin-circle" id="circle0"></div>
+          <div class="pin-circle" id="circle1"></div>
+          <div class="pin-circle" id="circle2"></div>
+          <div class="pin-circle" id="circle3"></div>
+        </div>
+        <div class="numpad" id="pinNumpad">
+          <button class="num-btn" data-val="1">1</button>
+          <button class="num-btn" data-val="2">2</button>
+          <button class="num-btn" data-val="3">3</button>
+          <button class="num-btn" data-val="4">4</button>
+          <button class="num-btn" data-val="5">5</button>
+          <button class="num-btn" data-val="6">6</button>
+          <button class="num-btn" data-val="7">7</button>
+          <button class="num-btn" data-val="8">8</button>
+          <button class="num-btn" data-val="9">9</button>
+          <button class="num-btn" data-val="clear"><i class="fa-solid fa-rotate-left" style="font-size: 14px;"></i></button>
+          <button class="num-btn" data-val="0">0</button>
+          <button class="num-btn" data-val="close"><i class="fa-solid fa-xmark" style="font-size: 14px;"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- --- Subscription / Pricing Upgrade Modal --- -->
+  <div class="overlay-backdrop" id="pricingModal" style="display: none;">
+    <div class="modal-card" style="width: 700px; max-width: 95%;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="font-family: var(--font-heading); font-size: 20px;"><i class="fa-solid fa-gem" style="color: hsl(var(--secondary));"></i> Upgrade LifeOS Premium Tiers</h3>
+        <button class="action-btn" onclick="togglePricingModal(false)"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p style="font-size: 13px; color: hsl(var(--text-secondary));">Unlock unlimited storage, cloud encryption backups, customized AI algorithms, and expanded business options.</p>
+      
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <h4 style="color: hsl(var(--text-muted));">Student Plan</h4>
+          <span style="font-size: 11px;">Best for academic users</span>
+          <div class="pricing-price">$1<span style="font-size:12px; color:hsl(var(--text-muted));">/mo</span></div>
+          <button class="submit-btn-custom" onclick="activatePlan('Student', 1)">Upgrade</button>
+        </div>
+        <div class="pricing-card popular">
+          <h4 style="color: hsl(var(--secondary));">Personal Plan</h4>
+          <span style="font-size: 11px;">Best for daily planning</span>
+          <div class="pricing-price">$3<span style="font-size:12px; color:hsl(var(--text-muted));">/mo</span></div>
+          <button class="submit-btn-custom" onclick="activatePlan('Personal', 3)">Upgrade</button>
+        </div>
+        <div class="pricing-card">
+          <h4 style="color: hsl(var(--warning));">Business Plan</h4>
+          <span style="font-size: 11px;">CRM, Invoice, inventory logs</span>
+          <div class="pricing-price">$20<span style="font-size:12px; color:hsl(var(--text-muted));">/mo</span></div>
+          <button class="submit-btn-custom" onclick="activatePlan('Business', 20)">Upgrade</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- --- Billing / Invoice View Modal --- -->
+  <div class="overlay-backdrop" id="invoiceModal" style="display: none;">
+    <div class="modal-card" style="width: 500px; max-width: 90%;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3><i class="fa-solid fa-file-invoice-dollar" style="color: hsl(var(--success));"></i> System Generated Invoice</h3>
+        <button class="action-btn" onclick="toggleInvoiceModal(false)"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="invoice-preview-container" id="invoicePreview">
+        <!-- Rendered dynamically -->
+      </div>
+      <button class="submit-btn-custom" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Invoice / Save PDF</button>
+    </div>
+  </div>
+
+  <!-- --- MAIN LIFEOS LAYOUT --- -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-wrapper">
+        <div class="logo-badge">L</div>
+        <div class="brand-name">LIFEOS AI</div>
+      </div>
+      
+      <nav style="flex: 1;">
+        <ul class="sidebar-menu">
+          <li class="menu-item active" id="menu-dashboard">
+            <button onclick="switchView('dashboard')"><i class="fa-solid fa-grip"></i><span data-trn="nav_dashboard">Dashboard</span></button>
+          </li>
+          <li class="menu-item" id="menu-finance">
+            <button onclick="switchView('finance')"><i class="fa-solid fa-wallet"></i><span data-trn="nav_money">Money / Finance</span></button>
+          </li>
+          <li class="menu-item" id="menu-notes">
+            <button onclick="switchView('notes')"><i class="fa-solid fa-note-sticky"></i><span data-trn="nav_notes">AI Memory Notes</span></button>
+          </li>
+          <li class="menu-item" id="menu-voice">
+            <button onclick="switchView('voice')"><i class="fa-solid fa-microphone"></i><span data-trn="nav_voice">AI Voice Notes</span></button>
+          </li>
+          <li class="menu-item" id="menu-tasks">
+            <button onclick="switchView('tasks')"><i class="fa-solid fa-circle-check"></i><span data-trn="nav_tasks">Tasks / Reminders</span></button>
+          </li>
+          <li class="menu-item" id="menu-family">
+            <button onclick="switchView('family')"><i class="fa-solid fa-people-roof"></i><span data-trn="nav_family">Family / Relations</span></button>
+          </li>
+          <li class="menu-item" id="menu-health">
+            <button onclick="switchView('health')"><i class="fa-solid fa-heart-pulse"></i><span data-trn="nav_health">Health & Medical</span></button>
+          </li>
+          <li class="menu-item" id="menu-vault">
+            <button onclick="triggerVaultUnlock()"><i class="fa-solid fa-shield-halved"></i><span data-trn="nav_vault">Encrypted Vault</span></button>
+          </li>
+          <li class="menu-item" id="menu-business" style="display: none;">
+            <button onclick="switchView('business')"><i class="fa-solid fa-cash-register"></i><span data-trn="nav_business">Business CRM</span></button>
+          </li>
+          <li class="menu-item" id="menu-settings">
+            <button onclick="switchView('settings')"><i class="fa-solid fa-sliders"></i><span data-trn="nav_settings">Life Settings</span></button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="submit-btn-custom" onclick="togglePricingModal(true)" style="padding: 8px; font-size: 12px; margin-top: 0; background: linear-gradient(135deg, hsl(var(--warning)), hsl(var(--danger)));">
+          <i class="fa-solid fa-crown"></i> Go Premium
+        </button>
+        <div class="user-profile-badge">
+          <div class="user-avatar" id="avatarLetter">J</div>
+          <div class="user-details">
+            <span class="user-name" id="userDisplayName">John Doe</span>
+            <span class="user-role-label" id="userDisplayRole">STUDENT</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main class="workspace">
+      
+      <!-- Top header navigation bar -->
+      <header class="app-header">
+        <!-- Interactive AI Voice & NLP Search Input -->
+        <div class="search-wrapper">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="aiInputBar" class="search-input" placeholder="Type a command (e.g. Spent 500 PKR on grocery)...">
+          <button onclick="simulateAudioVoiceInput()" title="Speak Command" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: hsl(var(--primary));"><i class="fa-solid fa-microphone"></i></button>
+        </div>
+
+        <div class="header-controls">
+          <!-- Localization Country Selector -->
+          <select id="countrySelector" class="control-select" onchange="changeCountry(this.value)">
+            <option value="PK">🇵🇰 Pakistan (PKR)</option>
+            <option value="UAE">🇦🇪 UAE (AED)</option>
+            <option value="IN">🇮🇳 India (INR)</option>
+            <option value="UK">🇬🇧 UK (GBP)</option>
+            <option value="US">🇺🇸 USA (USD)</option>
+          </select>
+
+          <!-- Language Selector -->
+          <select id="langSelector" class="control-select" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="ur">Urdu (اردو)</option>
+            <option value="ar">Arabic (العربية)</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="fr">French</option>
+            <option value="es">Spanish</option>
+          </select>
+
+          <!-- Dark/Light Theme -->
+          <button class="action-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Dark/Light Mode"><i class="fa-solid fa-moon"></i></button>
+
+          <!-- Sync Connection Indicator -->
+          <div id="syncIndicator" class="action-btn" title="Sync Status" style="border-radius: 50%; width: 34px; height: 34px; font-size: 12px; color: hsl(var(--danger)); border-color: hsl(var(--danger) / 50%);">
+            <i class="fa-solid fa-network-wired"></i>
+          </div>
+        </div>
+      </header>
+
+      <!-- App Workspace Content Panels -->
+      <div class="content-wrapper">
+        
+        <!-- Live AI recommendations & alerts -->
+        <div class="ai-insights-banner" id="aiInsightsBanner">
+          <div class="ai-icon-large"><i class="fa-solid fa-brain"></i></div>
+          <div class="insights-content">
+            <h4 data-trn="ai_insights_header">AI Life Assistant Engine</h4>
+            <p id="aiInsightMessage" data-trn="ai_insights_init">Type or speak a command in the search bar. I will automatically parse expenses, tasks, reminders, notes, and give you smart financial or scheduling recommendations.</p>
+            <div class="suggestions-list" id="aiSuggestionsContainer">
+              <!-- Dynamically generated alerts -->
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: Dashboard Main Widget Grid -->
+        <section id="view-dashboard" class="dashboard-grid">
+          <!-- Widget: Balance / Finance Summary -->
+          <div class="life-card col-6">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-wallet"></i> <span data-trn="finance_summary">Finance Summary</span></h3>
+              <span class="card-badge success" id="financeTrend">Stable</span>
+            </div>
+            <div class="finance-stats">
+              <div class="finance-box">
+                <span class="finance-box-label" data-trn="inflow">Inflow</span>
+                <span class="finance-box-value inflow" id="dashInflow">$0.00</span>
+              </div>
+              <div class="finance-box">
+                <span class="finance-box-label" data-trn="outflow">Outflow</span>
+                <span class="finance-box-value outflow" id="dashOutflow">$0.00</span>
+              </div>
+              <div class="finance-box">
+                <span class="finance-box-label" data-trn="net_balance">Net Balance</span>
+                <span class="finance-box-value" id="dashNet">$0.00</span>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="dashboardFinanceChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Widget: AI Memory notes -->
+          <div class="life-card col-6">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-brain"></i> <span data-trn="widget_memory_notes">AI Searchable Memory</span></h3>
+              <button class="action-btn primary" onclick="switchView('notes')" title="New Note"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <div class="form-group-custom" style="flex-direction: row; gap: 8px;">
+              <input type="text" id="dashMemorySearch" class="form-control-custom" style="flex:1;" placeholder="Ask memory, e.g. March spendings..." oninput="searchMemoryNotes(this.value)">
+            </div>
+            <div class="transaction-list" id="dashMemoryNotesList">
+              <!-- Dynamically populated searchable elements -->
+            </div>
+          </div>
+
+          <!-- Widget: AI Voice Assistant -->
+          <div class="life-card col-4">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-microphone"></i> <span data-trn="widget_voice_assistant">Voice Recorder</span></h3>
+            </div>
+            <div class="voice-record-bar">
+              <button class="record-btn-trigger" id="dashRecordBtn" onclick="toggleVoiceRecording()"><i class="fa-solid fa-microphone"></i></button>
+              <canvas class="audio-waveform-canvas" id="dashWaveform"></canvas>
+            </div>
+            <span class="voice-meta-info" id="recordTimer">00:00 (Click to start recording)</span>
+            <div class="voice-list" id="dashVoiceList" style="margin-top: 14px;">
+              <!-- Voice Notes list -->
+            </div>
+          </div>
+
+          <!-- Widget: Task checklist & reminders -->
+          <div class="life-card col-4">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-circle-check"></i> <span data-trn="widget_tasks">Tasks & Alarms</span></h3>
+              <span class="card-badge warning" id="dashTaskCount">0 Pending</span>
+            </div>
+            <div class="task-input-row">
+              <input type="text" id="dashTaskInput" class="task-input-field" placeholder="Add custom task..." onkeydown="if(event.key === 'Enter') addQuickTask()">
+              <button class="action-btn primary" onclick="addQuickTask()"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <div class="task-list" id="dashTaskList">
+              <!-- Tasks check list -->
+            </div>
+          </div>
+
+          <!-- Widget: Family & relationships tracker -->
+          <div class="life-card col-4">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-people-group"></i> <span data-trn="widget_relations">Family & Loans</span></h3>
+            </div>
+            <div class="transaction-list" id="dashFamilyList">
+              <!-- People list with given/taken loans -->
+            </div>
+          </div>
+
+          <!-- Widget: Housewife / Home Management Hub -->
+          <div class="life-card col-12" id="dashHousewifePanel" style="display: none;">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-house-user" style="color: hsl(var(--secondary));"></i> <span>Housewife Home & Family Hub</span></h3>
+              <span class="card-badge primary">Active Household</span>
+            </div>
+            <div class="dashboard-grid" style="margin-bottom: 0;">
+              
+              <!-- Grocery Checklist -->
+              <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%); margin-bottom: 0;">
+                <h4 style="margin-bottom: 12px;"><i class="fa-solid fa-cart-shopping"></i> Grocery & Shopping List</h4>
+                <div class="task-input-row">
+                  <input type="text" id="groceryInput" class="task-input-field" placeholder="Add milk, eggs, bread..." onkeydown="if(event.key === 'Enter') addGroceryItem()">
+                  <button class="action-btn primary" onclick="addGroceryItem()"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div class="task-list" id="groceryItemsList" style="max-height: 200px;">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+              
+              <!-- Kitchen Pantry Inventory -->
+              <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%); margin-bottom: 0;">
+                <h4 style="margin-bottom: 12px;"><i class="fa-solid fa-kitchen-set"></i> Kitchen Pantry Stock</h4>
+                <div class="transaction-list" id="pantryStockList" style="max-height: 250px;">
+                  <!-- Pantry Stock Rows -->
+                </div>
+              </div>
+
+              <!-- Weekly Meal Planner -->
+              <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%); margin-bottom: 0;">
+                <h4 style="margin-bottom: 12px;"><i class="fa-solid fa-utensils"></i> Today's Meal Plan</h4>
+                <div class="form-group-custom">
+                  <label>Breakfast</label>
+                  <input type="text" id="mealBreakfast" class="form-control-custom" placeholder="e.g. Omelette & Tea" onchange="saveMealPlan()">
+                </div>
+                <div class="form-group-custom">
+                  <label>Lunch</label>
+                  <input type="text" id="mealLunch" class="form-control-custom" placeholder="e.g. Chicken Rice" onchange="saveMealPlan()">
+                </div>
+                <div class="form-group-custom">
+                  <label>Dinner</label>
+                  <input type="text" id="mealDinner" class="form-control-custom" placeholder="e.g. Roti & Sabzi" onchange="saveMealPlan()">
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Finance Manager Detail Page -->
+        <section id="view-finance" class="life-card col-12" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-coins"></i> Personal Finance Ledger</h3>
+            <div style="display: flex; gap: 8px;">
+              <button class="action-btn" onclick="exportFinanceData()" title="Backup Finance Logs"><i class="fa-solid fa-download"></i></button>
+              <button class="action-btn" onclick="generateReport('finance')" title="View P&L Report"><i class="fa-solid fa-file-contract"></i></button>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Add Transaction -->
+            <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom: 12px;">Add Transaction</h4>
+              <div class="form-group-custom">
+                <label>Description / Item</label>
+                <input type="text" id="txDesc" class="form-control-custom" placeholder="e.g. Utility bill payment">
+              </div>
+              <div class="form-group-custom">
+                <label>Amount</label>
+                <input type="number" id="txAmount" class="form-control-custom" placeholder="e.g. 3500">
+              </div>
+              <div class="form-group-custom">
+                <label>Transaction Type</label>
+                <select id="txType" class="form-control-custom">
+                  <option value="outflow">Expense</option>
+                  <option value="inflow">Income</option>
+                  <option value="loan">Loan (Given / Borrowed)</option>
+                </select>
+              </div>
+              <div class="form-group-custom">
+                <label>Category</label>
+                <select id="txCategory" class="form-control-custom">
+                  <option value="Salary">Salary</option>
+                  <option value="Food">Food / Groceries</option>
+                  <option value="Bills">Bills & Utilities</option>
+                  <option value="Rent">Rent & Housing</option>
+                  <option value="Medical">Medical & Health</option>
+                  <option value="Education">Education & School fees</option>
+                  <option value="Vehicle">Vehicle & Fuel</option>
+                  <option value="Family">Family / Loan</option>
+                  <option value="Other">Other Miscellaneous</option>
+                </select>
+              </div>
+              <button onclick="addManualTransaction()" class="submit-btn-custom">Add Transaction</button>
+            </div>
+
+            <!-- Ledger Logs -->
+            <div class="life-card col-8" style="background: hsl(var(--bg-surface) / 40%);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4>Transaction Logs</h4>
+                <div style="display:flex; gap: 8px;">
+                  <input type="text" id="txSearch" class="form-control-custom" placeholder="Filter descriptions..." oninput="filterTransactions(this.value)">
+                  <select id="txFilterType" class="form-control-custom" onchange="filterTransactionsType(this.value)">
+                    <option value="all">All Types</option>
+                    <option value="inflow">Income Only</option>
+                    <option value="outflow">Expense Only</option>
+                    <option value="loan">Loans Only</option>
+                  </select>
+                </div>
+              </div>
+              <div class="transaction-list" id="financeFullLedgerList" style="max-height: 400px;">
+                <!-- Full Transaction Logs -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Notes Manager Detail Page -->
+        <section id="view-notes" class="life-card col-12" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-pencil"></i> AI Knowledge & Notes Vault</h3>
+          </div>
+          <div class="dashboard-grid">
+            <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom:12px;">Create Quick Note</h4>
+              <div class="form-group-custom">
+                <label>Title</label>
+                <input type="text" id="noteTitle" class="form-control-custom" placeholder="e.g. Meeting keypoints">
+              </div>
+              <div class="form-group-custom">
+                <label>Content</label>
+                <textarea id="noteContent" class="form-control-custom" style="height:150px; resize:none;" placeholder="Write details here..."></textarea>
+              </div>
+              <button onclick="saveNewNote()" class="submit-btn-custom">Save Memory Note</button>
+            </div>
+            
+            <div class="life-card col-8" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4>All Active Notes</h4>
+              <div class="transaction-list" id="notesFullGridList" style="max-height:350px;">
+                <!-- List of notes -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Voice Notes Detail Page -->
+        <section id="view-voice" class="life-card col-12" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-microphone-lines"></i> Voice Logs & Transcription Engine</h3>
+          </div>
+          <div class="life-card" style="background: hsl(var(--bg-surface) / 40%); text-align: center;">
+            <div style="max-width:400px; margin: 0 auto;">
+              <h4 style="margin-bottom:8px;">Capture Quick Audio Log</h4>
+              <p style="font-size:12px; color:hsl(var(--text-muted)); margin-bottom:12px;">Record instructions, thoughts, or expenses. The AI will transcribe and auto-classify them instantly.</p>
+              <button class="record-btn-trigger" id="voiceRecTrigger" style="width:70px; height:70px; margin:0 auto 12px auto;" onclick="toggleVoiceRecording('detail')"><i class="fa-solid fa-microphone"></i></button>
+              <canvas class="audio-waveform-canvas" id="voiceWaveformDetail" style="margin-bottom:12px;"></canvas>
+              <span id="voiceRecTimerDetail" style="font-size:13px; color:hsl(var(--text-secondary));">00:00</span>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <h4 style="margin-bottom:12px;">Saved Recordings & Automated Transcripts</h4>
+            <div class="transaction-list" id="voiceNotesFullList" style="max-height:300px;">
+              <!-- Full voice notes with play and transcriptions -->
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Tasks & Reminder Page -->
+        <section id="view-tasks" class="life-card col-12" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-clock"></i> Tasks, Alerts & Recurring Alarms</h3>
+          </div>
+          <div class="dashboard-grid">
+            <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom:12px;">Schedule Task or Reminder</h4>
+              <div class="form-group-custom">
+                <label>Task Description</label>
+                <input type="text" id="taskDesc" class="form-control-custom" placeholder="e.g. Take medicine after dinner">
+              </div>
+              <div class="form-group-custom">
+                <label>Date & Time</label>
+                <input type="datetime-local" id="taskTime" class="form-control-custom">
+              </div>
+              <div class="form-group-custom">
+                <label>Category</label>
+                <select id="taskCategory" class="form-control-custom">
+                  <option value="general">General Life</option>
+                  <option value="work">Work / Career</option>
+                  <option value="health">Health / Medical</option>
+                  <option value="finance">Bills / Finance</option>
+                </select>
+              </div>
+              <div class="form-group-custom">
+                <label>Recurring Type</label>
+                <select id="taskRecurring" class="form-control-custom">
+                  <option value="once">Once (No Repeat)</option>
+                  <option value="daily">Daily Alarm</option>
+                  <option value="weekly">Weekly Reminder</option>
+                  <option value="monthly">Monthly Reminder</option>
+                </select>
+              </div>
+              <button onclick="saveNewTask()" class="submit-btn-custom">Set Task & Alert</button>
+            </div>
+            
+            <div class="life-card col-8" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4>Active Schedules</h4>
+              <div class="transaction-list" id="tasksFullGridList" style="max-height:350px;">
+                <!-- Full tasks checklist -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Family & relationships tracker -->
+        <section id="view-family" class="life-card col-12" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-users"></i> Relationship Manager & People Directory</h3>
+          </div>
+          <div class="dashboard-grid">
+            <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom:12px;">Add Contact Relation</h4>
+              <div class="form-group-custom">
+                <label>Person's Name</label>
+                <input type="text" id="relName" class="form-control-custom" placeholder="Ali Khan">
+              </div>
+              <div class="form-group-custom">
+                <label>Relationship Type</label>
+                <select id="relType" class="form-control-custom">
+                  <option value="Family">Family Member</option>
+                  <option value="Friend">Friend</option>
+                  <option value="Business">Business client</option>
+                  <option value="Doctor">Doctor / Caregiver</option>
+                  <option value="Other">Other / Associate</option>
+                </select>
+              </div>
+              <div class="form-group-custom">
+                <label>Current Money State with Person</label>
+                <select id="relLoanType" class="form-control-custom">
+                  <option value="none">No loans pending</option>
+                  <option value="given">Lent to them (They owe me)</option>
+                  <option value="taken">Borrowed from them (I owe them)</option>
+                </select>
+              </div>
+              <div class="form-group-custom">
+                <label>Amount Owed/Due</label>
+                <input type="number" id="relLoanAmount" class="form-control-custom" placeholder="0" value="0">
+              </div>
+              <div class="form-group-custom">
+                <label>Interaction Notes</label>
+                <input type="text" id="relNotes" class="form-control-custom" placeholder="Ali borrows for medical bills">
+              </div>
+              <button onclick="saveNewRelation()" class="submit-btn-custom">Add Contact</button>
+            </div>
+            
+            <div class="life-card col-8" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4>Relationship Manifest & Balance Sheet</h4>
+              <div class="transaction-list" id="relationsFullGridList" style="max-height:380px;">
+                <!-- Relations grid details -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Health Tracker detail page -->
+        <section id="view-health" class="life-card col-12" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-heart-pulse"></i> Health, Vitals & Pregnancy Monitoring</h3>
+            <button class="submit-btn-custom" onclick="triggerSOSAlert()" style="margin-top:0; width:auto; background:hsl(var(--danger)); padding:6px 14px; font-size:12px; font-weight:700;"><i class="fa-solid fa-triangle-exclamation"></i> SOS / EMERGENCY</button>
+          </div>
+          
+          <div class="dashboard-grid">
+            <!-- Water & Vital inputs -->
+            <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom:12px;">Water Intake Logs</h4>
+              <div class="water-tracker-card">
+                <div class="water-glass-visual">
+                  <div class="water-level" id="waterProgressLevel" style="height: 0%;"></div>
+                </div>
+                <h5 id="waterStatsDisplay" style="margin-bottom:10px;">0 / 2500 ml</h5>
+                <div class="water-btn-group">
+                  <button class="water-adjust-btn" onclick="adjustWater(250)">+250ml</button>
+                  <button class="water-adjust-btn" onclick="adjustWater(500)">+500ml</button>
+                  <button class="water-adjust-btn" onclick="adjustWater(-250)">Reset</button>
+                </div>
+              </div>
+              
+              <h4 style="margin-top:20px; margin-bottom:12px;">Sleep Tracker (Hours)</h4>
+              <div class="form-group-custom" style="flex-direction:row; gap:8px; align-items:center;">
+                <input type="number" id="sleepHours" class="form-control-custom" style="width:100px;" value="8">
+                <button onclick="logSleepHours()" class="submit-btn-custom" style="margin-top:0;">Log Sleep</button>
+              </div>
+              <p id="sleepFeedback" style="font-size:11.5px; color:hsl(var(--text-secondary)); margin-top:6px;"></p>
+            </div>
+
+            <!-- Medical tracker -->
+            <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom:12px;">Prescribed Medicines & Schedules</h4>
+              <div class="form-group-custom">
+                <label>Medicine Name</label>
+                <input type="text" id="medName" class="form-control-custom" placeholder="Panadol 500mg">
+              </div>
+              <div class="form-group-custom">
+                <label>Dosage Instructions</label>
+                <input type="text" id="medDosage" class="form-control-custom" placeholder="1 tablet after meal">
+              </div>
+              <div class="form-group-custom">
+                <label>Timing / Reminder Alarm</label>
+                <input type="time" id="medTime" class="form-control-custom">
+              </div>
+              <button onclick="saveMedicineSchedule()" class="submit-btn-custom">Save Prescription</button>
+              
+              <div class="transaction-list" id="medicineListContainer" style="margin-top:14px; max-height:150px;">
+                <!-- Medicine logs -->
+              </div>
+            </div>
+
+            <!-- Pregnancy timeline / Dynamic modules -->
+            <div class="life-card col-4" id="pregnancyCardZone" style="background: hsl(var(--bg-surface) / 40%);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4>Pregnancy Mode</h4>
+                <label class="task-checkbox-container">
+                  <input type="checkbox" id="pregnancyModeToggle" onchange="togglePregnancyMode(this.checked)"> Active
+                </label>
+              </div>
+              
+              <div id="pregnancyTimelineDetails" style="display:none;">
+                <div class="form-group-custom">
+                  <label>Select Week of Pregnancy</label>
+                  <select id="pregWeekSelector" class="form-control-custom" onchange="updatePregnancyWeek(this.value)">
+                    <!-- Options 1 to 40 generated by JS -->
+                  </select>
+                </div>
+                <div style="background:hsl(var(--bg-card)); padding:12px; border-radius:var(--radius-md); font-size:12.5px; line-height:1.6; border:1px solid hsl(var(--border));">
+                  <span style="font-weight:700; color:hsl(var(--secondary));" id="pregSizeLabel">Baby Size: Apple seed</span>
+                  <p id="pregAdviceText" style="margin-top:6px; color:hsl(var(--text-secondary));">Make sure to take folic acid daily and drink plenty of water.</p>
+                </div>
+              </div>
+              <div id="pregnancyDisabledMessage" style="color:hsl(var(--text-muted)); font-size:12px;">
+                Pregnancy mode is deactivated. Toggle check above to activate timeline and receive fetal growth updates.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Cryptographic Document Vault Locked Zone -->
+        <section id="view-vault" class="life-card col-12" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-vault"></i> Encrypted Document Vault</h3>
+            <button onclick="lockVault()" class="submit-btn-custom" style="margin-top:0; width:auto; background:hsl(var(--danger)); padding:6px 12px; font-size:12px;"><i class="fa-solid fa-lock"></i> Lock Vault</button>
+          </div>
+          
+          <div class="dashboard-grid">
+            <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom:12px;">Upload & Encrypt File</h4>
+              <p style="font-size:11px; color:hsl(var(--text-muted)); margin-bottom:12px;">Your documents are encrypted using AES-256 client-side before write. Select file to upload.</p>
+              
+              <div class="form-group-custom">
+                <label>Document Label</label>
+                <input type="text" id="vaultFileLabel" class="form-control-custom" placeholder="Passport Copy">
+              </div>
+              <div class="form-group-custom">
+                <label>Choose File</label>
+                <input type="file" id="vaultFileInput" class="form-control-custom" style="background:transparent; border:none; padding:0;">
+              </div>
+              <button onclick="uploadVaultFile()" class="submit-btn-custom">Secure File in Vault</button>
+            </div>
+            
+            <div class="life-card col-8" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4>Securely Stored Assets</h4>
+              <div class="transaction-list" id="vaultFilesGridContainer" style="max-height:350px;">
+                <!-- Secure encrypted file listing -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Business Mode details -->
+        <section id="view-business" class="life-card col-12" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-business-time"></i> Business CRM, Inventory & POS Invoices</h3>
+          </div>
+          <div class="dashboard-grid">
+            <!-- CRM CRM -->
+            <div class="life-card col-4" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom:12px;">Create POS Client / Invoice</h4>
+              <div class="form-group-custom">
+                <label>Client Name</label>
+                <input type="text" id="bizClientName" class="form-control-custom" placeholder="Rehman Shah">
+              </div>
+              <div class="form-group-custom">
+                <label>Invoice Item / Service</label>
+                <input type="text" id="bizInvoiceItem" class="form-control-custom" placeholder="Web Development Service">
+              </div>
+              <div class="form-group-custom">
+                <label>Item Unit Price</label>
+                <input type="number" id="bizInvoicePrice" class="form-control-custom" placeholder="12000">
+              </div>
+              <div class="form-group-custom">
+                <label>Quantity</label>
+                <input type="number" id="bizInvoiceQty" class="form-control-custom" value="1">
+              </div>
+              <button onclick="generatePOSInvoice()" class="submit-btn-custom">Generate Invoice PDF</button>
+            </div>
+            
+            <!-- Stock and Inventory -->
+            <div class="life-card col-8" style="background: hsl(var(--bg-surface) / 40%);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4>Product Inventory & Profit Tracking</h4>
+                <button onclick="addNewProductPrompt()" class="submit-btn-custom" style="margin-top:0; width:auto; padding:6px 12px; font-size:12px;"><i class="fa-solid fa-plus"></i> Add Product</button>
+              </div>
+              
+              <div class="transaction-list" id="bizProductInventoryList" style="max-height:300px;">
+                <!-- Product list -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Life Settings & backups -->
+        <section id="view-settings" class="life-card col-12" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-gears"></i> LifeOS Control Center</h3>
+          </div>
+          <div class="dashboard-grid">
+            <div class="life-card col-6" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom:12px;">Configuration & Sync</h4>
+              <div class="form-group-custom">
+                <label>Change Dashboard Persona Profile</label>
+                <select id="setRoleSelect" class="form-control-custom" onchange="changeRolePersona(this.value)">
+                  <option value="student">Student</option>
+                  <option value="employee">Employee</option>
+                  <option value="freelancer">Freelancer</option>
+                  <option value="business">Business Owner</option>
+                  <option value="housewife">Housewife</option>
+                  <option value="pregnant">Pregnant Woman</option>
+                  <option value="senior">Senior Citizen</option>
+                  <option value="driver">Driver</option>
+                  <option value="teacher">Teacher</option>
+                  <option value="doctor">Doctor</option>
+                  <option value="lawyer">Lawyer</option>
+                  <option value="farmer">Farmer</option>
+                </select>
+              </div>
+              <div class="form-group-custom">
+                <label>Set Cryptographic 4-digit Vault PIN</label>
+                <input type="password" id="vaultSetPINInput" class="form-control-custom" maxlength="4" placeholder="e.g. 1234">
+                <button onclick="saveNewVaultPIN()" class="submit-btn-custom" style="margin-top:8px;">Save PIN</button>
+              </div>
+              
+              <h4 style="margin-top:20px; margin-bottom:12px;">Data Management</h4>
+              <div style="display:flex; gap:10px;">
+                <button onclick="triggerDiskBackup()" class="submit-btn-custom" style="flex:1; background:hsl(var(--success));"><i class="fa-solid fa-cloud-arrow-up"></i> Sync Server Disk Backup</button>
+                <button onclick="clearLifeOSLocalData()" class="submit-btn-custom" style="flex:1; background:hsl(var(--danger));"><i class="fa-solid fa-trash-can"></i> Factory Reset</button>
+              </div>
+            </div>
+            
+            <div class="life-card col-6" style="background: hsl(var(--bg-surface) / 40%);">
+              <h4 style="margin-bottom:12px;">Subscription Plan Billing Info</h4>
+              <div style="background:hsl(var(--bg-card)); padding:16px; border-radius:var(--radius-md); border:1px solid hsl(var(--border)); line-height:1.8;">
+                <div>Active Tier: <strong id="activePlanName" style="color:hsl(var(--secondary));">Free Plan (Basic)</strong></div>
+                <div>Status: <span id="activePlanStatus" style="color:hsl(var(--success)); font-weight:700;">ACTIVE</span></div>
+                <div>Storage Allocation: <strong id="activePlanStorage">100 MB Local-Only</strong></div>
+                <div id="planBillingInfo" style="margin-top:8px; font-size:12px; color:hsl(var(--text-muted));">Upgrade to remove limits and unlock Cloud Backup synchronization features.</div>
+              </div>
+              <button class="submit-btn-custom" onclick="togglePricingModal(true)" style="margin-top:16px; background:linear-gradient(135deg, hsl(var(--warning)), hsl(var(--danger)));"><i class="fa-solid fa-crown"></i> Change Subscription Plan</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Simulated Toast Messages -->
+  <div class="toast-container-life" id="toastContainerLife"></div>
+
+  <!-- Custom Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>

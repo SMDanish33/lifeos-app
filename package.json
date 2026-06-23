@@ -1,0 +1,16 @@
+{
+  "name": "lifeos-backend",
+  "version": "1.0.0",
+  "description": "Local synchronization server for LIFEOS AI Human Life Operating System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test_sync.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "author": "Antigravity AI",
+  "license": "MIT"
+}
